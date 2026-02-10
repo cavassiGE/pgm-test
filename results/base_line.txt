@@ -1,0 +1,24 @@
+Nodes
+   id  energized      u_pu           u   u_angle            p           q
+0   1          1  1.045293  241.400032  0.000000  1005.677083  302.270833
+1   2          1  1.039230  240.000000 -0.000518 -1000.000000 -300.000000
+
+Lines
+        id  energized  loading       p_from      q_from    i_from      s_from    p_to   q_to      i_to         s_to
+0  1000000          1      NaN  1005.677083  302.270833  2.511547  1050.12097 -1000.0 -300.0  2.511547  1044.030651
+
+Sources
+       id  energized            p           q         i           s        pf
+0  999999          1  1005.677083  302.270833  2.511547  1050.12097  0.957677
+
+Sym_voltage_sensors
+        id  energized  u_residual  u_angle_residual
+0  2000000          1         0.0               NaN
+
+Sym_power_sensors
+        id  energized    p_residual    q_residual
+0  3000000          1  4.119968e-11  1.447410e-11
+
+Sym_loads
+        id  energized       p      q         i            s        pf
+0  4000000          1  1000.0  300.0  2.511547  1044.030651  0.957826
