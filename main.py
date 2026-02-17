@@ -13,7 +13,7 @@ from analyze_result import analyze_result
 # graph, SLACK_NODE, voltage_df, pq_df = get_line_input_data()
 # graph, SLACK_NODE, voltage_df, pq_df = generate_dataset(10)
 # graph, SLACK_NODE, voltage_df, pq_df = generate_dataset(50)
-graph, SLACK_NODE, voltage_df, pq_df = generate_dataset(100)
+graph, SLACK_NODE, voltage_df, pq_df = generate_dataset(200)
 
 result = graph_to_pgm(graph, SLACK_NODE, voltage_df, pq_df)
 

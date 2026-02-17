@@ -18,6 +18,13 @@ from power_grid_model import (DatasetType,
                               initialize_array,)
 
 
+def voltage_sigma(voltage_df):
+    nominal_voltage = voltage_df["voltage"].median()
+    sigma = nominal_voltage * 0.01
+    print("voltaga sigma", sigma)
+    return float(sigma)
+
+
 def graph_to_pgm(graph: nx.Graph,
                  slack_node: int,
                  voltage_df: pd.DataFrame,
@@ -104,8 +111,8 @@ def graph_to_pgm(graph: nx.Graph,
     source["node"][0] = np.int32(slack_node)
     source["status"][0] = 1
 
-    source["u_ref"][0] = 1.0
-    source["u_ref_angle"][0] = 0.0
+    source["u_ref"][0] = conf.SLACK_U_REF_PU
+    source["u_ref_angle"][0] = conf.SLACK_U_REF_ANGLE_RAD
 
     source["sk"][0] = conf.SLACK_SK_VA
     source["rx_ratio"][0] = conf.SLACK_RX_RATIO
@@ -117,6 +124,7 @@ def graph_to_pgm(graph: nx.Graph,
     sym_voltage_sensor = initialize_array(DatasetType.input, ComponentType.sym_voltage_sensor, voltage_len)
 
     sensor_id = conf.VOLTAGE_SENSOR_ID_START
+    VOLTAGE_SIGMA = voltage_sigma(voltage_df)
 
     # structure of voltage_df: df with columns [oid, time, voltage]
     for i, (_, row) in enumerate(voltage_df.iterrows()):
@@ -124,7 +132,7 @@ def graph_to_pgm(graph: nx.Graph,
 
         sym_voltage_sensor["id"][i] = sensor_id
         sym_voltage_sensor["measured_object"][i] = int(oid)
-        sym_voltage_sensor["u_sigma"][i] = conf.VOLTAGE_SENSOR_SIGMA
+        sym_voltage_sensor["u_sigma"][i] = VOLTAGE_SIGMA
 
         # TODO: which one? the row["voltage"] value is around 230-240 V
         sym_voltage_sensor["u_measured"][i] = float(row["voltage"])
