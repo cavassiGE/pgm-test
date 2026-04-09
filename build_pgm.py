@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import networkx as nx
 
-import config as conf
+import config
 
 from power_grid_model.validation import assert_valid_input_data, validate_input_data
 from power_grid_model import (DatasetType,
@@ -18,13 +18,6 @@ from power_grid_model import (DatasetType,
                               initialize_array,)
 
 
-def voltage_sigma(voltage_df):
-    nominal_voltage = voltage_df["voltage"].median()
-    sigma = nominal_voltage * 0.01
-    print("voltaga sigma", sigma)
-    return float(sigma)
-
-
 def graph_to_pgm(graph: nx.Graph,
                  slack_node: int,
                  voltage_df: pd.DataFrame,
@@ -33,22 +26,21 @@ def graph_to_pgm(graph: nx.Graph,
 
     input_data = {}
 
-
     # ---------------- NODES ----------------
-    node_ids = [] 
+    node_ids = []
     u_rated = []
 
     for node_id, data in graph.nodes(data=True):
         subtype = data.get("subtype")
 
         node_ids.append(node_id)
-        u_rated.append(conf.SUBTYPE_VOLTAGE[subtype]) # always subtype 2 which is 400V
+        u_rated.append(config.SUBTYPE_VOLTAGE[subtype]) # always subtype 2 which is 400V
 
     nodes = initialize_array(DatasetType.input, ComponentType.node, len(node_ids))
 
     nodes["id"] = np.array(node_ids, dtype=np.int32)
 
-    nodes["u_rated"] = np.full(len(node_ids), conf.LV_LN_VOLTAGE, dtype=np.float64) # TODO: may cause issues?
+    nodes["u_rated"] = np.full(len(node_ids), config.LV_LN_VOLTAGE, dtype=np.float64)
 
 
     # ---------------- LINES ----------------
@@ -59,19 +51,14 @@ def graph_to_pgm(graph: nx.Graph,
     x1 = []
     c1 = []
 
-    line_id = conf.LINE_ID_START
+    line_id = config.LINE_ID_START
 
     for node_a, node_b, edge_data in graph.edges(data=True):
 
-        resistance  = edge_data.get("r_ohm", conf.DEFAULT_LINE_R_OHM)
-        inductance  = edge_data.get("l_h", conf.DEFAULT_LINE_L_H)
-        capacitance = edge_data.get("c_f", conf.DEFAULT_LINE_C_F)
-
-        if None in (resistance, inductance, capacitance):
-            print("None in resistance, inductance, or capacitance")
-            continue
-
-        reactance = 2.0 * math.pi * conf.FREQUENCY_HZ  * inductance
+        resistance  = edge_data.get("r_ohm")
+        inductance  = edge_data.get("l_h")
+        capacitance = edge_data.get("c_f")
+        reactance = 2.0 * math.pi * config.FREQUENCY_HZ  * inductance
 
         line_ids.append(line_id)
         from_nodes.append(node_a)
@@ -97,48 +84,38 @@ def graph_to_pgm(graph: nx.Graph,
 
     lines["c1"] = np.array(c1, dtype=np.float64)
 
-    lines["tan1"]        = np.zeros(len_lines, dtype=np.float64)
-
-    # TODO: needed? if so which one?
-    # lines["i_n"] = np.full(len_lines, 200.0)
-    # lines["i_n"] = np.zeros(len_lies, dtype=np.float64)
+    lines["tan1"] = np.zeros(len_lines, dtype=np.float64)
 
 
     # ---------------- SOURCE ----------------
     source = initialize_array(DatasetType.input, ComponentType.source, 1)
 
-    source["id"][0] = conf.SLACK_SOURCE_ID
-    source["node"][0] = np.int32(slack_node)
+    source["id"][0] = config.SLACK_SOURCE_ID
+    source["node"][0] = slack_node
     source["status"][0] = 1
 
-    source["u_ref"][0] = conf.SLACK_U_REF_PU
-    source["u_ref_angle"][0] = conf.SLACK_U_REF_ANGLE_RAD
+    source["u_ref"][0] = config.SLACK_U_REF_PU
+    source["u_ref_angle"][0] = config.SLACK_U_REF_ANGLE_RAD
 
-    source["sk"][0] = conf.SLACK_SK_VA
-    source["rx_ratio"][0] = conf.SLACK_RX_RATIO
-    source["z01_ratio"][0] = conf.SLACK_Z01_RATIO
+    source["sk"][0] = config.SLACK_SK_VA
+    source["rx_ratio"][0] = config.SLACK_RX_RATIO
+    source["z01_ratio"][0] = config.SLACK_Z01_RATIO
 
 
     # ---------------- VOLTAGE SENSORS ----------------
     voltage_len = len(voltage_df)
     sym_voltage_sensor = initialize_array(DatasetType.input, ComponentType.sym_voltage_sensor, voltage_len)
 
-    sensor_id = conf.VOLTAGE_SENSOR_ID_START
-    VOLTAGE_SIGMA = voltage_sigma(voltage_df)
+    sensor_id = config.VOLTAGE_SENSOR_ID_START
+    VOLTAGE_SIGMA = config.VOLAGE_SIGMA
 
-    # structure of voltage_df: df with columns [oid, time, voltage]
     for i, (_, row) in enumerate(voltage_df.iterrows()):
         oid = row["oid"]
 
         sym_voltage_sensor["id"][i] = sensor_id
         sym_voltage_sensor["measured_object"][i] = int(oid)
         sym_voltage_sensor["u_sigma"][i] = VOLTAGE_SIGMA
-
-        # TODO: which one? the row["voltage"] value is around 230-240 V
         sym_voltage_sensor["u_measured"][i] = float(row["voltage"])
-        # sym_voltage_sensor["u_measured"][i] = float(row["voltage"]) / conf.LV_LN_VOLTAGE
-
-        # sym_voltage_sensor["u_angle_measured"][i] = 0.0 # TODO: needed? if so, reasonable value?
 
         sensor_id += 1
 
@@ -147,7 +124,7 @@ def graph_to_pgm(graph: nx.Graph,
     load_len = len(pq_df)
     sym_load = initialize_array(DatasetType.input, ComponentType.sym_load, load_len)
 
-    load_id = conf.LOAD_ID_START
+    load_id = config.LOAD_ID_START
     oid_to_load_id = {}
 
     for i, (_, row) in enumerate(pq_df.iterrows()):
@@ -167,9 +144,8 @@ def graph_to_pgm(graph: nx.Graph,
     pq_len = len(pq_df)
     sym_power_sensor = initialize_array(DatasetType.input, ComponentType.sym_power_sensor, pq_len)
 
-    sensor_id = conf.POWER_SENSOR_ID_START
+    sensor_id = config.POWER_SENSOR_ID_START
 
-    # structure of pq_df: df with columns: [oid, time, P_TOTAL, Q_TOTAL].
     for i, (_, row) in enumerate(pq_df.iterrows()):
         node_oid = int(row["oid"])
 
@@ -185,11 +161,11 @@ def graph_to_pgm(graph: nx.Graph,
         sym_power_sensor["p_measured"][i] = P
         sym_power_sensor["q_measured"][i] = Q
 
-        # TODO: maybe calculate a more accurate value?
-        sym_power_sensor["p_sigma"][i] = 0.02 * abs(P) + 10.0
-        sym_power_sensor["q_sigma"][i] = 0.03 * abs(Q) + 10.0
+        sym_power_sensor["p_sigma"][i] = config.POWER_SENSOR_P_SIGMA * abs(P) + 10
+        sym_power_sensor["q_sigma"][i] = config.POWER_SENSOR_Q_SIGMA * abs(Q) + 10
 
         sensor_id += 1
+
 
     # -------- Build & validate --------
     input_data[ComponentType.node] = nodes
@@ -206,7 +182,7 @@ def graph_to_pgm(graph: nx.Graph,
     )
 
     validate_input_data(
-        input_data, 
+        input_data,
         calculation_type=CalculationType.state_estimation, 
         symmetric=True
     )
@@ -215,8 +191,8 @@ def graph_to_pgm(graph: nx.Graph,
 
     result = model.calculate_state_estimation(
         symmetric=True,
-        error_tolerance=conf.ERROR_TOLERANCE,
-        max_iterations=conf.MAX_ITERATIONS,
+        error_tolerance=config.ERROR_TOLERANCE,
+        max_iterations=config.MAX_ITERATIONS,
         calculation_method=CalculationMethod.iterative_linear,
     )
 

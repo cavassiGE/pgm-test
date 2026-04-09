@@ -5,6 +5,7 @@ from power_grid_model import ComponentType
 
 
 def analyze_result(result):
+    print()
     print("Nodes")
     print(pd.DataFrame(result[ComponentType.node]).to_string())
 

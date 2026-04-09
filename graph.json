@@ -1,0 +1,114 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "type": "Connection Point",
+      "subtype": 2,
+      "id": 2
+    },
+    {
+      "type": "Busbar",
+      "subtype": 2,
+      "id": 1
+    },
+    {
+      "type": "Service Joint",
+      "subtype": 2,
+      "id": 3
+    },
+    {
+      "type": "Connection Point",
+      "subtype": 2,
+      "id": 4
+    },
+    {
+      "type": "Busbar in Cable Cabinet",
+      "subtype": 2,
+      "id": 5
+    },
+    {
+      "type": "Connection Point",
+      "subtype": 2,
+      "id": 6
+    }
+  ],
+  "edges": [
+    {
+      "type": "Service Cable (Underground)",
+      "cable_oid": 10,
+      "length_m": 21.0,
+      "rated_voltage": 1.0,
+      "r_ohm_per_m": 0.00115,
+      "l_h_per_m": 2.6400000000000003e-07,
+      "c_f_per_m": 0.0,
+      "cs_mm2": 16.0,
+      "r_ohm": 0.024149999999999998,
+      "l_h": 5.544000000000001e-06,
+      "c_f": 0.0,
+      "source": 2,
+      "target": 1
+    },
+    {
+      "type": "Feeder Cable (Underground)",
+      "cable_oid": 11,
+      "length_m": 395.543,
+      "rated_voltage": 1.0,
+      "r_ohm_per_m": 0.000125,
+      "l_h_per_m": 2.48e-07,
+      "c_f_per_m": 0.0,
+      "cs_mm2": 240.0,
+      "r_ohm": 0.049442875000000004,
+      "l_h": 9.8094664e-05,
+      "c_f": 0.0,
+      "source": 1,
+      "target": 5
+    },
+    {
+      "type": "Service Cable (Underground)",
+      "cable_oid": 12,
+      "length_m": 12.179,
+      "rated_voltage": 1.0,
+      "r_ohm_per_m": 0.000125,
+      "l_h_per_m": 2.48e-07,
+      "c_f_per_m": 0.0,
+      "cs_mm2": 240.0,
+      "r_ohm": 0.001522375,
+      "l_h": 3.020392e-06,
+      "c_f": 0.0,
+      "source": 1,
+      "target": 4
+    },
+    {
+      "type": "Service Cable (Underground)",
+      "cable_oid": 13,
+      "length_m": 28.326,
+      "rated_voltage": 1.0,
+      "r_ohm_per_m": 0.00183,
+      "l_h_per_m": 2.77e-07,
+      "c_f_per_m": 0.0,
+      "cs_mm2": 10.0,
+      "r_ohm": 0.05183658,
+      "l_h": 7.846302e-06,
+      "c_f": 0.0,
+      "source": 3,
+      "target": 6
+    },
+    {
+      "type": "Service Cable (Underground)",
+      "cable_oid": 14,
+      "length_m": 25.487,
+      "rated_voltage": 1.0,
+      "r_ohm_per_m": 0.00183,
+      "l_h_per_m": 2.77e-07,
+      "c_f_per_m": 0.0,
+      "cs_mm2": 10.0,
+      "r_ohm": 0.046641209999999995,
+      "l_h": 7.059899e-06,
+      "c_f": 0.0,
+      "source": 3,
+      "target": 5
+    }
+  ]
+}
