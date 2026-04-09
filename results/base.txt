@@ -1,5 +1,0 @@
-Nodes
-   id  energized      u_pu      u  u_angle    p    q
-0   1          1  0.995929  230.0      0.0  0.0  0.0
-
-Lines
